@@ -1,4 +1,6 @@
-# Coresignal MCP 
+# Coresignal MCP
+
+[![Security Scan](https://img.shields.io/endpoint?url=https://mcpampel.com/badge/coresignal-com/coresignal-mcp.json)](https://mcpampel.com/repo/coresignal-com/coresignal-mcp)
 
 The Coresignal MCP Server enables seamless integration of Coresignal's data with AI-powered applications. By connecting to this server, AI assistants can access fresh multi-source B2B data about companies, employees, and job postings directly within chat interfaces.
 
