@@ -29,7 +29,8 @@ On first connection your client opens a browser window to sign in to the Coresig
 
 ## Client setup
 
-### Claude Desktop
+<details>
+<summary><b>Claude Desktop</b></summary>
 
 Claude Desktop supports remote MCP servers natively via **Connectors**:
 
@@ -39,8 +40,10 @@ Claude Desktop supports remote MCP servers natively via **Connectors**:
 
 > **Important — enable file downloads:** Claude Desktop blocks downloads from domains it doesn't know. To download result files (large fetches are delivered as links), add `mcp.coresignal.com` to the **Domain allowlist** in Claude Desktop settings (on Team/Enterprise plans your admin manages this). Without it, download links from the server will be blocked — though you can always read the data back in-chat with the free `artifact_read` tool instead. See [File downloads](#file-downloads--the-domain-allowlist).
 
+</details>
 
-### Claude Code
+<details>
+<summary><b>Claude Code</b></summary>
 
 ```bash
 claude mcp add --transport http coresignal https://mcp.coresignal.com/mcp/v2
@@ -48,7 +51,10 @@ claude mcp add --transport http coresignal https://mcp.coresignal.com/mcp/v2
 
 Then inside a session run `/mcp`, select **coresignal**, and complete the browser sign-in. Re-run `/mcp` any time you need to re-authenticate.
 
-### Codex (OpenAI Codex CLI)
+</details>
+
+<details>
+<summary><b>Codex (OpenAI Codex CLI)</b></summary>
 
 ```bash
 codex mcp add coresignal --url https://mcp.coresignal.com/mcp/v2
@@ -56,7 +62,10 @@ codex mcp add coresignal --url https://mcp.coresignal.com/mcp/v2
 
 A browser window opens to sign in to your Coresignal dashboard account.
 
-### Cursor
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
 
 Add to `~/.cursor/mcp.json`:
 
@@ -72,7 +81,10 @@ Add to `~/.cursor/mcp.json`:
 
 Cursor detects that the server requires authentication and shows a **Needs login** prompt — click it to complete the browser sign-in.
 
-### OpenCode
+</details>
+
+<details>
+<summary><b>OpenCode</b></summary>
 
 Add Coresignal MCP:
 
@@ -88,7 +100,10 @@ opencode mcp auth coresignal
 
 A browser window opens to sign in to your Coresignal dashboard account.
 
-### Visual Studio Code
+</details>
+
+<details>
+<summary><b>Visual Studio Code</b></summary>
 
 Run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter the URL — or add to `.vscode/mcp.json`:
 
@@ -104,6 +119,35 @@ Run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter the
 ```
 
 VS Code prompts you to authorize the server on first use and handles the OAuth flow in your browser.
+
+</details>
+
+<details>
+<summary><b>Cline</b></summary>
+
+Add to `~/.cline/data/settings/cline_mcp_settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "coresignal": {
+      "type": "streamableHttp",
+      "url": "https://mcp.coresignal.com/mcp/v2",
+      "disabled": false
+    }
+  }
+}
+```
+
+Open Cline MCP interface:
+
+```bash
+cline mcp
+```
+
+From menu select **Authorize OAuth** and select **coresignal**. Cline will handle the OAuth flow in your browser.
+
+</details>
 
 ---
 
@@ -210,3 +254,5 @@ Credits are drawn from your team's Coresignal subscription — manage keys and b
 - [Coresignal](https://coresignal.com) — data coverage, plans, and pricing
 - [Coresignal dashboard](https://dashboard.coresignal.com) — account, team, API keys, credits
 - [API documentation](https://docs.coresignal.com/api) — the underlying data APIs
+
+[![smithery badge](https://smithery.ai/badge/coresignal/coresignal)](https://smithery.ai/servers/coresignal/coresignal)
