@@ -1,6 +1,6 @@
 # Coresignal MCP v2
 
-The official [Model Context Protocol](https://modelcontextprotocol.io) server for [Coresignal](https://coresignal.com) — bring fresh B2B data on **895M+ employees**, **70M+ companies**, and **468M+ job postings** straight into your AI assistant.
+The official [Model Context Protocol](https://modelcontextprotocol.io) server for [Coresignal](https://coresignal.com) — bring fresh B2B data on **923M+ employees**, **72M+ companies**, and **655M+ job postings** straight into your AI assistant.
 
 ```bash
 https://mcp.coresignal.com/mcp/v2
@@ -191,7 +191,7 @@ From here, the agent gets at the data in one of three ways:
 
 Searches `employee`, `company`, or `job` records with a plain-language query:
 
-> *"Senior Python developers at fintech companies in French"*
+> *"Senior Python developers at fintech companies in France"*
 
 Every call costs a flat **20 credits** and returns:
 
@@ -227,11 +227,17 @@ Reads a delivered file back over the authenticated MCP session, a page at a time
 
 > *"Search for heads of data at US companies with 500+ employees. Fetch 20 full profiles to a file with verified emails."*
 
-### Deep-dive a single company**
+### Deep-dive a single company
 
 > *"Pull the full record for example.com — funding rounds, headcount growth, and current job openings."*
 
-...
+---
+
+## Agent skills
+
+Ready-made skills for Claude that run common jobs on this MCP: find candidates from a job description, find your ICP and
+its decision-makers, look-alike companies, match and enrich your own list, job-market analysis, and more. They are in
+[`skills/`](skills/), one folder per skill.
 
 ---
 
@@ -254,5 +260,3 @@ Credits are drawn from your team's Coresignal subscription — manage keys and b
 - [Coresignal](https://coresignal.com) — data coverage, plans, and pricing
 - [Coresignal dashboard](https://dashboard.coresignal.com) — account, team, API keys, credits
 - [API documentation](https://docs.coresignal.com/api) — the underlying data APIs
-
-[![smithery badge](https://smithery.ai/badge/coresignal/coresignal)](https://smithery.ai/servers/coresignal/coresignal)
