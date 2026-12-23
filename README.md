@@ -12,7 +12,7 @@ Search in plain natural language, pull full records, enrich contacts with verifi
 
 ## Features
 
-- **OAuth 2.1 authentication** — sign in with your Coresignal dashboard account; no API keys in config files.
+- **Two ways to connect** — sign in with your Coresignal dashboard account (OAuth 2.1), or send your Coresignal API key from agents and platforms that can't open a browser.
 - **Natural-language search** with match evidence in every result row, so you can see *why* each record matched.
 - **Cost transparency** — every response reports `credits_consumed`, and expensive calls ask for confirmation before spending.
 - **Field discovery** — `entity_fields` finds the right field names by keyword, free, without loading the full 300+ field vocabulary into context.
@@ -21,13 +21,20 @@ Search in plain natural language, pull full records, enrich contacts with verifi
 
 ## Prerequisites
 
-- A [Coresignal account](https://dashboard.coresignal.com) with an active subscription (credits) and a team API key provisioned in the dashboard. The MCP server resolves your team's key automatically after sign-in — you never paste it into a config file. No subscription yet? Start with the **7-day free trial** — it includes **2,000 credits**. See the [plan comparison](https://coresignal.com/pricing/#plan-comparison).
+- A [Coresignal account](https://dashboard.coresignal.com) with an active subscription (credits) and a team API key provisioned in the dashboard. No subscription yet? Start with the **7-day free trial** — it includes **2,000 credits**. See the [plan comparison](https://coresignal.com/pricing/#plan-comparison).
 
-On first connection your client opens a browser window to sign in to the Coresignal dashboard. That's the whole setup — no environment variables, no secrets.
+There are two ways to connect:
+
+- **Sign-in (recommended for people).** On first connection, your client opens a browser window and you sign in to the Coresignal dashboard. The server finds your team's key after sign-in, so you have nothing to add to a config file.
+- **API key.** Agents, scheduled jobs, and platforms that can't open a browser send the account's API key in a request header. See [Connect with an API key](#connect-with-an-api-key).
 
 ---
 
 ## Client setup
+
+Each setup below starts with sign-in, the recommended way for people. Where an API key setup is listed, it follows under **With an API key**. To get and check your key first, see [Connect with an API key](#connect-with-an-api-key).
+
+The API key setups are examples. If a setting has changed, check your client's own documentation.
 
 <details>
 <summary><b>Claude Desktop</b></summary>
@@ -38,7 +45,15 @@ Claude Desktop supports remote MCP servers natively via **Connectors**:
 2. Name: `Coresignal`, URL: `https://mcp.coresignal.com/mcp/v2`.
 3. Click **Add**, then **Connect** — a browser window opens to sign in to your Coresignal dashboard account.
 
-> **Important — enable file downloads:** Claude Desktop blocks downloads from domains it doesn't know. To download result files (large fetches are delivered as links), add `mcp.coresignal.com` to the **Domain allowlist** in Claude Desktop settings (on Team/Enterprise plans your admin manages this). Without it, download links from the server will be blocked — though you can always read the data back in-chat with the free `artifact_read` tool instead. See [File downloads](#file-downloads--the-domain-allowlist).
+> **Important — enable file downloads:** Claude Desktop blocks downloads from domains it doesn't know. To download result files (large fetches are delivered as links), add `mcp.coresignal.com` to the **Domain allowlist** in Claude Desktop settings (on Team/Enterprise plans your admin manages this). Without it, download links from the server will be blocked — though you can always read the data back in-chat with the free `artifact_read` tool instead. See [File downloads](#file-downloads-and-the-domain-allowlist).
+
+**With an API key:**
+
+1. Open **Settings → Connectors → Add custom connector** and enter `https://mcp.coresignal.com/mcp/v2` as the URL.
+2. For the sign-in method, choose the API key option.
+3. Send the key as an `Authorization` header with the value `Bearer YOUR_CORESIGNAL_API_KEY`.
+
+If there is no API key option, choose **No sign-in** and add the same `Authorization` header yourself. Include the word `Bearer`, because Claude doesn't add it for you.
 
 </details>
 
@@ -51,6 +66,8 @@ claude mcp add --transport http coresignal https://mcp.coresignal.com/mcp/v2
 
 Then inside a session run `/mcp`, select **coresignal**, and complete the browser sign-in. Re-run `/mcp` any time you need to re-authenticate.
 
+**With an API key:** use the command in step 4 of [Connect with an API key](#connect-with-an-api-key).
+
 </details>
 
 <details>
@@ -61,6 +78,14 @@ codex mcp add coresignal --url https://mcp.coresignal.com/mcp/v2
 ```
 
 A browser window opens to sign in to your Coresignal dashboard account.
+
+**With an API key:** add this to `~/.codex/config.toml`, and set `CORESIGNAL_API_KEY` in the environment that starts Codex:
+
+```toml
+[mcp_servers.coresignal]
+url = "https://mcp.coresignal.com/mcp/v2"
+bearer_token_env_var = "CORESIGNAL_API_KEY"
+```
 
 </details>
 
@@ -80,6 +105,8 @@ Add to `~/.cursor/mcp.json`:
 ```
 
 Cursor detects that the server requires authentication and shows a **Needs login** prompt — click it to complete the browser sign-in.
+
+Cursor doesn't support connecting to Coresignal MCP with an API key, so connect by sign-in.
 
 </details>
 
@@ -151,7 +178,54 @@ From menu select **Authorize OAuth** and select **coresignal**. Cline will handl
 
 ---
 
-## File downloads & the domain allowlist
+## Connect with an API key
+
+Sign-in is the recommended way for a person working in a chat or coding tool. An API key is for anything that runs without a person: server-side agents, scheduled jobs, CI, and platforms that call MCP servers for you.
+
+The key is the one your account already uses for the Coresignal API. There is no separate MCP key to create. The tools, results, and credit costs are the same as with sign-in, and credits are charged to the account the key belongs to.
+
+1. Copy your API key from the [Coresignal dashboard](https://dashboard.coresignal.com).
+2. Put it in an environment variable so that you don't type it into each command:
+
+   ```bash
+   export CORESIGNAL_API_KEY="YOUR_CORESIGNAL_API_KEY"
+   ```
+
+3. Check that the server accepts it. This command prints `200` for an accepted key and `401` for a refused one:
+
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}\n" -X POST https://mcp.coresignal.com/mcp/v2 \
+     -H "Authorization: Bearer $CORESIGNAL_API_KEY" \
+     -H "Accept: application/json, text/event-stream" \
+     -H "Content-Type: application/json" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"key-check","version":"1"}}}'
+   ```
+
+4. Add the server to your client with one request header, `Authorization: Bearer YOUR_CORESIGNAL_API_KEY`. In Claude Code, for example:
+
+   ```bash
+   claude mcp add --transport http coresignal https://mcp.coresignal.com/mcp/v2 \
+     --header "Authorization: Bearer $CORESIGNAL_API_KEY"
+   ```
+
+   This command saves the key in Claude Code's settings file on your machine, so don't share or commit that file. To keep the key out of that file, use the `.mcp.json` setup on the [Claude Code page](https://docs.coresignal.com/integrations/coresignal-mcp/claude-code) of the Coresignal MCP documentation, which reads the key from the environment variable.
+
+Any client that supports Streamable HTTP and lets you set request headers can connect the same way. Cursor doesn't support connecting to Coresignal MCP with an API key, so connect Cursor by sign-in. Setup for other clients and platforms, such as the Claude API, the OpenAI Responses API, and Parallel, is in the [Coresignal MCP documentation](https://docs.coresignal.com/integrations/coresignal-mcp).
+
+If the server answers `401`, check for a typo, for the word `Bearer` before the key, and that the environment variable is set where the client runs. If it answers `404`, check that the address ends in `/v2`.
+
+### Security and spending
+
+- **Treat the key like a password.** It is the same key that opens the Coresignal API for your account, and it doesn't expire on its own.
+- **Keep it out of files and chats.** Store it in an environment variable or a secret store, and reference it from your configuration. Your client sends it in a request header, so the conversation never needs it.
+- **Replace a leaked key in the dashboard.** The MCP server stops accepting the old key within about five minutes.
+- **Prefer sign-in for people.** A sign-in token is valid for one hour and for this server only, and your client renews it for you. A shared key can't tell its users apart.
+- **Tell an unattended agent how much to fetch.** An agent that runs on its own has no one to confirm a large request. Say how many records you want in the task, for example, "fetch at most 50 companies." One `entity_fetch` call can collect up to 1,000 records, and each record found is charged.
+- **Use the same key to pick up earlier results.** A `cache_id` and any delivered files belong to the key that created them. You can't open them from a sign-in session.
+
+---
+
+## File downloads and the domain allowlist
 
 Large results (and any call with `delivery="url"`) are not dumped into the chat to save LLM input tokens. Instead the server stores the rows as a file and returns a **signed HTTPS download link** that expires after **1 hour**:
 
@@ -209,7 +283,7 @@ Collects records — either up to 20 hand-picked ids from search results, or up 
 
 ### `email_enrich`
 
-Verified, deliverable business emails for up to 1,000 employee ids — **10 credits per email found**; not-found ids are free. EEA/UK contacts are not accessible (GDPR).
+Verified, deliverable business emails for up to 1,000 employee ids — **10 credits per email found**; not-found ids are free. Emails aren't available for employees in the European Economic Area and the United Kingdom.
 
 ### `artifact_read`
 
@@ -241,7 +315,7 @@ its decision-makers, look-alike companies, match and enrich your own list, job-m
 
 ---
 
-## Credits & billing
+## Credits and billing
 
 | Action | Credits |
 |---|---|
